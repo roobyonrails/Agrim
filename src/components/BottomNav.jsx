@@ -29,7 +29,7 @@ export function BottomNav() {
         {tabs.map(({ to, icon: Icon, label }) => (
           <NavLink key={to} to={to} aria-current={active(to) ? 'page' : undefined} className="nav-tab">
             <Icon className="w-5 h-5" strokeWidth={active(to) ? 2.4 : 1.9} aria-hidden="true" />
-            <span className="px-0.5">{tx(label, lang)}</span>
+            <span className="px-0.5 truncate w-full text-center text-[10px] leading-tight">{tx(label, lang)}</span>
           </NavLink>
         ))}
       </div>

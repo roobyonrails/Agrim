@@ -1,5 +1,6 @@
+import { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
-import { ArrowLeft, Lock } from 'lucide-react';
+import { ArrowLeft, Lock, Menu, X } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { tx, STRINGS } from '../i18n/strings';
 import { HelpButton } from './HelpButton';
@@ -8,6 +9,7 @@ import { ThemeToggle } from './ThemeToggle';
 
 export function Header({ backTo, title, showBrand = true, sticky = true }) {
   const { lang, role } = useApp();
+  const [menuOpen, setMenuOpen] = useState(false);
   const homePath = role === 'agency' ? '/agency' : role === 'trader' ? '/trader' : '/farmer';
   const nav = [
     { to: homePath, label: STRINGS.nav.home },
@@ -51,8 +53,40 @@ export function Header({ backTo, title, showBrand = true, sticky = true }) {
           <ThemeToggle />
           <LanguageToggle compact />
           <HelpButton />
+          <button
+            type="button"
+            onClick={() => setMenuOpen((o) => !o)}
+            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={menuOpen}
+            className="lg:hidden min-h-[44px] min-w-[44px] rounded-md bg-surface-container border border-outline flex items-center justify-center text-on-surface hover:border-outline-bright"
+          >
+            {menuOpen ? <X className="w-5 h-5" aria-hidden="true" /> : <Menu className="w-5 h-5" aria-hidden="true" />}
+          </button>
         </div>
       </div>
+      {menuOpen && (
+        <nav
+          aria-label="Mobile navigation"
+          className="lg:hidden border-t border-outline bg-surface-container px-4 py-3 flex flex-col gap-1"
+        >
+          {nav.map((n) => (
+            <NavLink
+              key={n.to}
+              to={n.to}
+              onClick={() => setMenuOpen(false)}
+              className={({ isActive }) =>
+                `px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+                  isActive
+                    ? 'bg-primary text-on-primary'
+                    : 'text-on-surface hover:bg-surface-container-high'
+                }`
+              }
+            >
+              {tx(n.label, lang)}
+            </NavLink>
+          ))}
+        </nav>
+      )}
     </header>
   );
 }
