@@ -99,7 +99,7 @@
    Mobile: plain icon + label tabs, no per-tab boxes; the active tab gets a
    soft tinted pill and primary colour. */
 .nav-group {
-  display: flex; align-items: center; gap: 2px;
+  align-items: center; gap: 2px;
   padding: 4px; border-radius: 9999px;
   background: var(--color-surface-container-high);
   border: 1px solid var(--color-outline);
