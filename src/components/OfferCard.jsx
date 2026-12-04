@@ -1,0 +1,51 @@
+import { ArrowRight } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { useApp } from '../context/AppContext';
+import { formatCurrency, formatUnitQuantity, tx, STRINGS } from '../i18n/strings';
+import { Card } from './Card';
+import { CropIcon } from './CropIcon';
+import { StatusLabel } from './StatusLabel';
+import { changePct } from './PriceChart';
+
+export function OfferCard({ offer }) {
+  const { lang } = useApp();
+  const chg = changePct(offer.history?.slice(-8) || []);
+  const name = lang === 'bn' ? `${offer.cropBn} (${offer.varietyBn})` : `${offer.cropEn} (${offer.varietyEn})`;
+  return (
+    <Card className="flex flex-col gap-3 hover:border-outline-bright transition-colors">
+      <header className="flex items-start justify-between gap-3">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="w-11 h-11 rounded-lg bg-surface-container-high border border-outline flex items-center justify-center shrink-0">
+            <CropIcon cropId={offer.cropId} className="w-6 h-6 text-on-surface" />
+          </div>
+          <div className="min-w-0">
+            <h3 className="font-semibold text-on-surface truncate">{name}</h3>
+            <p className="text-sm text-on-surface-variant truncate">
+              {lang === 'bn' ? offer.farmerBn : offer.farmerEn} • {lang === 'bn' ? offer.districtBn : offer.districtEn}
+            </p>
+          </div>
+        </div>
+        {offer.verified && <StatusLabel status="verified" />}
+      </header>
+      <div className="flex items-end justify-between gap-3">
+        <div>
+          <p className="text-xl font-bold text-on-surface tabular-nums">{formatCurrency(offer.currentPricePerKg, lang)}<span className="text-sm font-normal text-on-surface-variant"> /kg</span></p>
+          <p className="text-sm text-on-surface-variant tabular-nums">
+            {formatCurrency(offer.pricePerMaund, lang)} / {lang === 'bn' ? 'মণ' : 'maund'} • {formatUnitQuantity(offer.quantityMaunds, lang)}
+          </p>
+        </div>
+        <span className={`text-sm font-semibold tabular-nums ${chg >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}`}>
+          {chg >= 0 ? '▲' : '▼'} {Math.abs(chg).toFixed(1)}%
+        </span>
+      </div>
+      <footer className="pt-3 border-t border-outline flex items-center justify-between gap-3">
+        <span className="text-sm text-on-surface-variant">
+          {tx(STRINGS.common.delivery, lang)}: {lang === 'bn' ? offer.deliveryShortBn : offer.deliveryShortEn}
+        </span>
+        <Link to={`/deal/${offer.id}`} className="min-h-[44px] px-4 rounded-lg bg-primary text-on-primary flex items-center gap-1.5 text-sm font-medium hover:opacity-95 shrink-0">
+          {tx(STRINGS.marketplace.viewBtn, lang)} <ArrowRight className="w-4 h-4" aria-hidden="true" />
+        </Link>
+      </footer>
+    </Card>
+  );
+}

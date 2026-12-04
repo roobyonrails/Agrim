@@ -1,0 +1,141 @@
+/* Bangla fonts — two to switch between (Ctrl+Alt+J, when Bangla is selected):
+   'noto' = Noto Sans Bengali (new, default — the most readable), and
+   'hind' = Hind Siliguri (the first / Round 2 font). Both are loaded here;
+   html[data-bangla-font] below picks which one the body actually uses.
+   External @import is left untouched by the Vite build, so an offline build
+   still passes and the page falls back cleanly. */
+@import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Light mode is the default. Dark mode via .dark on <html>. */
+:root {
+  --color-surface: #f4f6f1;
+  --color-surface-container: #ffffff;
+  --color-surface-container-high: #eef1e8;
+  --color-surface-container-highest: #e2e8da;
+  --color-on-surface: #14201a;
+  --color-on-surface-variant: #4b5a52;
+  --color-on-surface-muted: #7a8a81;
+  --color-primary: #15803d;
+  --color-primary-silver: #22a355;
+  --color-on-primary: #ffffff;
+  --color-secondary: #e8f3ec;
+  --color-on-secondary: #14532d;
+  --color-outline: #d3ddd4;
+  --color-outline-bright: #15803d;
+  --color-up: #15803d;
+  --color-down: #dc2626;
+  color-scheme: light;
+}
+.dark {
+  --color-surface: #0b0f0d;
+  --color-surface-container: #141a16;
+  --color-surface-container-high: #1d2620;
+  --color-surface-container-highest: #28332c;
+  --color-on-surface: #e8efe9;
+  --color-on-surface-variant: #b9c6bb;
+  --color-on-surface-muted: #8a9a8e;
+  --color-primary: #22c55e;
+  --color-primary-silver: #4ade80;
+  --color-on-primary: #052e16;
+  --color-secondary: #16241b;
+  --color-on-secondary: #bbf7d0;
+  --color-outline: #2c3a30;
+  --color-outline-bright: #4ade80;
+  --color-up: #4ade80;
+  --color-down: #f87171;
+  color-scheme: dark;
+}
+
+@layer base {
+  html { background-color: var(--color-surface); color: var(--color-on-surface); font-size: 16px; }
+  body {
+    margin: 0; min-height: 100vh; background-color: var(--color-surface); color: var(--color-on-surface); overflow-x: hidden;
+    font-family: 'Noto Sans Bengali', 'Hind Siliguri', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    line-height: 1.65;
+  }
+  /* Bangla font choice — driven by html[data-bangla-font], set by AppContext
+     (default 'noto', toggle with Ctrl+Alt+J or the অ button when Bangla is on). */
+  html[data-bangla-font='noto'] body {
+    font-family: 'Noto Sans Bengali', 'Hind Siliguri', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  }
+  html[data-bangla-font='hind'] body {
+    font-family: 'Hind Siliguri', 'Noto Sans Bengali', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  }
+  /* Bangla text gets extra breathing room — the old font looked cramped. */
+  html[lang='bn'] body, [lang='bn'] {
+    line-height: 1.85;
+    letter-spacing: 0.01em;
+    word-spacing: 0.03em;
+  }
+  html[data-bangla-font='hind'][lang='bn'] body, html[data-bangla-font='hind'] [lang='bn'] {
+    font-family: 'Hind Siliguri', 'Noto Sans Bengali', system-ui, sans-serif;
+    line-height: 1.8;
+  }
+  html[lang='bn'] h1, html[lang='bn'] h2, html[lang='bn'] h3 { line-height: 1.55; letter-spacing: 0; }
+  button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+    outline: 2px solid var(--color-outline-bright); outline-offset: 2px;
+  }
+  select, input[type='date'] { color-scheme: light; }
+  .dark select, .dark input[type='date'] { color-scheme: dark; }
+}
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+@keyframes ticker-scroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.ticker-track { display: flex; width: max-content; animation: ticker-scroll 45s linear infinite; }
+.ticker-track:hover { animation-play-state: paused; }
+
+/* ── Nav — refined pill / segmented tabs, not blocks ─────────────────────
+   Desktop: the links sit inside one soft pill bar; each link is plain text
+   until hovered, and the active one gets a soft raised pill (light surface,
+   primary text, hairline border) — never a solid green block.
+   Mobile: plain icon + label tabs, no per-tab boxes; the active tab gets a
+   soft tinted pill and primary colour. */
+.nav-group {
+  display: flex; align-items: center; gap: 2px;
+  padding: 4px; border-radius: 9999px;
+  background: var(--color-surface-container-high);
+  border: 1px solid var(--color-outline);
+}
+.nav-btn {
+  display: inline-flex; align-items: center; gap: 0.35rem;
+  min-height: 40px; padding: 0.5rem 0.9rem;
+  border-radius: 9999px;
+  background: transparent;
+  border: 1px solid transparent;
+  box-shadow: none;
+  color: var(--color-on-surface-variant);
+  font-size: 0.875rem; font-weight: 600; line-height: 1.2;
+  text-decoration: none; cursor: pointer; white-space: nowrap;
+  transition: background 120ms ease-out, color 120ms ease-out, box-shadow 120ms ease-out;
+}
+.nav-btn:hover { background: var(--color-surface-container); color: var(--color-on-surface); }
+.nav-btn:active { transform: translateY(1px); }
+.nav-btn[aria-current='page'], .nav-btn.nav-btn-active {
+  background: var(--color-surface-container);
+  border-color: var(--color-outline);
+  color: var(--color-primary);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.10);
+  font-weight: 700;
+}
+.nav-btn[aria-current='page']:hover, .nav-btn.nav-btn-active:hover { color: var(--color-primary); }
+.nav-tab {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  min-height: 56px; padding: 6px 2px; margin: 2px; border-radius: 14px;
+  background: transparent; border: none; box-shadow: none;
+  color: var(--color-on-surface-muted); font-size: 11px; font-weight: 600; line-height: 1.15; text-align: center;
+  transition: background 120ms ease-out, color 120ms ease-out;
+}
+.nav-tab:hover { background: var(--color-surface-container-high); color: var(--color-on-surface); }
+.nav-tab:active { transform: translateY(1px); }
+.nav-tab[aria-current='page'] {
+  background: var(--color-secondary);
+  color: var(--color-primary);
+}
