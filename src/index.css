@@ -9,6 +9,11 @@
 @tailwind components;
 @tailwind utilities;
 
+html, body {
+  overflow-x: hidden;
+  max-width: 100%;
+}
+
 /* Light mode is the default. Dark mode via .dark on <html>. */
 :root {
   --color-surface: #f4f6f1;
