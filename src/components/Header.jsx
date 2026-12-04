@@ -29,7 +29,7 @@ export function Header({ backTo, title, showBrand = true, sticky = true }) {
           </div>
         ) : (
           showBrand && (
-            <Link to={homePath} className="flex items-center gap-2.5 shrink-0">
+            <Link to="/" className="flex items-center gap-2.5 shrink-0">
               <div className="w-10 h-10 rounded-lg bg-primary flex items-center justify-center shrink-0">
                 <Lock className="w-5 h-5 text-on-primary" aria-hidden="true" />
               </div>
